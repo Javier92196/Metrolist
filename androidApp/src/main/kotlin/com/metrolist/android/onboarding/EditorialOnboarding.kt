@@ -3,6 +3,14 @@
 package com.metrolist.android.onboarding
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,19 +73,21 @@ import com.metrolist.shared.ui.onboarding.OnboardingContent as SharedOnboardingC
 internal fun OnboardingContent(
     content: OnboardingPageContent,
     preferences: @Composable (OnboardingPage) -> Unit,
-    accounts: List<OnboardingAccount>,
-    onLogin: () -> Unit,
-    onRestore: () -> Unit,
+    accounts: List&lt;OnboardingAccount&gt;,
+    onLogin: () -&gt; Unit,
+    onRestore: () -&gt; Unit,
     previousContent: OnboardingPageContent? = null,
 ) {
     val isTv = LocalIsTv.current
     val preferredActionFocusRequester = remember { FocusRequester() }
+
     LaunchedEffect(isTv, content.page, content.isWorking) {
-        if (isTv && !content.isWorking) {
+        if (isTv &amp;&amp; !content.isWorking) {
             withFrameNanos { }
             preferredActionFocusRequester.requestFocus()
         }
     }
+
     SharedOnboardingContent(
         content = content,
         previousContent = previousContent,
@@ -87,9 +97,9 @@ internal fun OnboardingContent(
             } else {
                 Modifier
             },
-        welcomeContent = { modifier ->
+        welcomeContent = { modifier -&gt;
             val iconRes =
-                if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+                if (MaterialTheme.colorScheme.background.luminance() &lt; 0.5f) {
                     R.drawable.app_icon_zenith_white_foreground
                 } else {
                     R.drawable.app_icon_zenith_black_foreground
@@ -100,7 +110,7 @@ internal fun OnboardingContent(
                 modifier = modifier,
             )
         },
-        featureContent = { page ->
+        featureContent = { page -&gt;
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
             EditorialFeature(page, accounts, onLogin, onRestore)
             if (content.isWorking) {
@@ -113,35 +123,38 @@ internal fun OnboardingContent(
 @Composable
 private fun EditorialFeature(
     page: OnboardingPage,
-    accounts: List<OnboardingAccount>,
-    onLogin: () -> Unit,
-    onRestore: () -> Unit,
+    accounts: List&lt;OnboardingAccount&gt;,
+    onLogin: () -&gt; Unit,
+    onRestore: () -&gt; Unit,
 ) {
     when (page) {
         OnboardingPage.MIGRATION,
         OnboardingPage.MIGRATION_COMPLETE,
-        -> {
+        -&gt; {
             MigratedAccountsCard(accounts, migrated = page == OnboardingPage.MIGRATION_COMPLETE)
         }
-
-        OnboardingPage.FINISH -> {
+        OnboardingPage.FINISH -&gt; {
             FinishActions(onLogin, onRestore)
         }
-
+        OnboardingPage.WELCOME -&gt; { WelcomeGlassFeature() }
         OnboardingPage.LANGUAGE_LYRICS,
         OnboardingPage.PLAYBACK,
-        OnboardingPage.WELCOME,
         OnboardingPage.CRASH_REPORTS,
         OnboardingPage.NOTIFICATIONS,
-        -> {
+        -&gt; {
+            // No specific editorial content for these pages
         }
     }
 }
 
+@Composable private fun WelcomeGlassFeature() { val shape = RoundedCornerShape(28.dp); Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Box(modifier = Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f), MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f))), shape).border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), shape).padding(20.dp)) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) { Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), shape = CircleShape, modifier = Modifier.size(38.dp)) { Box(contentAlignment = Alignment.Center) { Icon(MetrolistIcons.Outlined.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp)) } }; Column { Text("METROLIST", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("Your music, your atmosphere", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } }; Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) { Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f), shape = RoundedCornerShape(20.dp), modifier = Modifier.size(76.dp)) { Box(contentAlignment = Alignment.Center) { Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(42.dp)) } }; Column(modifier = Modifier.weight(1f)) { Text("A better way to listen", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold); Text("Discover, organize and enjoy your library in one fluid space.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }; Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { WelcomeGlassPill("DISCOVER"); WelcomeGlassPill("LIBRARY"); WelcomeGlassPill("LISTEN") } } } } }
+
+@Composable private fun WelcomeGlassPill(label: String) { Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f), contentColor = MaterialTheme.colorScheme.onSurfaceVariant, shape = RoundedCornerShape(50), modifier = Modifier.width(94.dp)) { Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1) } } }
+
 @Composable
 private fun FinishActions(
-    onLogin: () -> Unit,
-    onRestore: () -> Unit,
+    onLogin: () -&gt; Unit,
+    onRestore: () -&gt; Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
@@ -173,7 +186,7 @@ private fun FinishActions(
 
 @Composable
 private fun MigratedAccountsCard(
-    accounts: List<OnboardingAccount>,
+    accounts: List&lt;OnboardingAccount&gt;,
     migrated: Boolean,
 ) {
     Box(Modifier.fillMaxWidth().padding(top = 32.dp)) {
@@ -187,7 +200,7 @@ private fun MigratedAccountsCard(
                         ),
                     )
                 } else {
-                    accounts.map { account ->
+                    accounts.map { account -&gt;
                         Material3SettingsItem(
                             leadingContent = { OnboardingAccountAvatar(account, migrated) },
                             title = { Text(account.displayName, maxLines = 1) },
@@ -207,12 +220,12 @@ private fun OnboardingAccountAvatar(
 ) {
     val resolvedImage by
         produceState(account.imageUrl, account.service, account.displayName) {
-            if (value.isNullOrBlank() && account.fetchGoogleImage && Settings.shared.innerTubeCookie.isNotBlank()) {
+            if (value.isNullOrBlank() &amp;&amp; account.fetchGoogleImage &amp;&amp; Settings.shared.innerTubeCookie.isNotBlank()) {
                 GlobalYouTube.updateCookie(Settings.shared.innerTubeCookie)
                 value = GlobalYouTubeRepository.instance.getAccountInfo()?.thumbnailUrl
                 if (!value.isNullOrBlank()) Settings.shared.accountThumbnail = value.orEmpty()
             }
-            if (value.isNullOrBlank() && account.fetchLastFmImage && SharedBuildConfig.LASTFM_API_KEY.isNotBlank()) {
+            if (value.isNullOrBlank() &amp;&amp; account.fetchLastFmImage &amp;&amp; SharedBuildConfig.LASTFM_API_KEY.isNotBlank()) {
                 value =
                     LastFM
                         .getUserInfo(GlobalYouTube.client, account.displayName, SharedBuildConfig.LASTFM_API_KEY)
